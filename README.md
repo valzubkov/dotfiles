@@ -8,6 +8,7 @@ Reusable personal configuration for Ubuntu and macOS.
 git/       Git preferences and aliases
 shell/     Bash, Zsh, aliases, functions, and prompt configuration
 starship/  Cross-platform Gruvbox prompt configuration
+superfile/ Superfile theme preference
 tmux/      tmux configuration
 nvim/      Neovim and LazyVim configuration
 alacritty/ Cross-platform terminal configuration
@@ -27,7 +28,7 @@ Codex authentication, API keys, tokens, or machine-specific secret files.
 
 The installer defaults to a read-only check and supports two profiles:
 
-- `server`: tmux, Neovim, Starship, and shell setup
+- `server`: tmux, Neovim, Starship, Superfile, and shell setup
 - `workstation`: the server profile plus Alacritty
 
 ```bash
@@ -36,8 +37,3 @@ bash scripts/install.sh --check --profile server
 
 See `scripts/README.md` before using `--apply`. Existing configuration is never
 silently overwritten; apply mode creates recoverable backups first.
-
-## Current status
-
-The repository is being bootstrapped. The initial scaffold does not alter the
-current home directory or link any files.

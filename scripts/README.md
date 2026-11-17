@@ -1,6 +1,7 @@
 # Dotfiles scripts
 
-`install.sh` safely links the tracked configuration into a home directory.
+`install.sh` safely links the tracked configuration into a home directory and
+applies the tracked Superfile theme preference when Superfile is installed.
 
 Check the Ubuntu/server profile without changing anything:
 
@@ -31,4 +32,6 @@ bash scripts/install.sh --check --profile workstation \
 Check mode never writes. Apply mode moves conflicting targets into a timestamped
 directory under `~/.local/state/dotfiles/backups/`, creates absolute symbolic
 links, and adds one marked, idempotent alias-loader block to the selected shell
-startup file. It never copies credentials between machines.
+startup file. It also preserves Superfile's generated defaults while updating
+only its theme setting, after first backing up its configuration. It never
+copies credentials between machines.

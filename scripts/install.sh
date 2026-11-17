@@ -9,7 +9,7 @@ Usage: bash scripts/install.sh [--check | --apply] [--profile server | workstati
 
 Modes:
   --check       Report what would change without writing anything (default).
-  --apply       Back up conflicts, create links, and add the shell loader.
+  --apply       Back up conflicts, create links, and apply managed preferences.
 
 Profiles:
   server        tmux, Neovim, Starship, and shell setup (default).
@@ -211,12 +211,75 @@ manage_shell_loader() {
   ((change_count += 1))
 }
 
+manage_superfile_theme() {
+  local config="$target_home/.config/superfile/config.toml"
+  local desired_theme_file="$repository_root/superfile/theme"
+  local desired_theme
+  local temporary_file
+
+  desired_theme=$(<"$desired_theme_file")
+  if [[ ! $desired_theme =~ ^[a-zA-Z0-9_-]+$ ]]; then
+    printf 'Invalid Superfile theme name in %s\n' "$desired_theme_file" >&2
+    exit 1
+  fi
+
+  if [[ ! -e $config ]]; then
+    if ! command -v spf >/dev/null 2>&1; then
+      printf 'SKIP    Superfile is not installed; theme preference was not applied\n'
+      return
+    fi
+    if [[ $mode == check ]]; then
+      printf 'MISSING  %s (Superfile will initialize it)\n' "$config"
+      ((pending_count += 1))
+      return
+    fi
+    HOME="$target_home" spf pl >/dev/null
+  fi
+
+  if [[ ! -f $config ]]; then
+    printf 'Refusing to edit a non-file Superfile config path: %s\n' "$config" >&2
+    exit 1
+  fi
+
+  if grep -Eq -- "^theme[[:space:]]*=[[:space:]]*\"$desired_theme\"[[:space:]]*$" "$config"; then
+    printf 'OK      %s uses the %s theme\n' "$config" "$desired_theme"
+    return
+  fi
+
+  if [[ $mode == check ]]; then
+    printf 'UPDATE  %s to use the %s theme\n' "$config" "$desired_theme"
+    ((pending_count += 1))
+    return
+  fi
+
+  back_up_file_copy "$config"
+  temporary_file=$(mktemp)
+  awk -v desired_theme="$desired_theme" '
+    BEGIN { updated = 0 }
+    !updated && /^theme[[:space:]]*=/ {
+      printf "theme = \"%s\"\n", desired_theme
+      updated = 1
+      next
+    }
+    { print }
+    END { if (!updated) exit 42 }
+  ' "$config" >"$temporary_file" || {
+    rm -f -- "$temporary_file"
+    printf 'No theme setting found in Superfile config: %s\n' "$config" >&2
+    exit 1
+  }
+  mv -- "$temporary_file" "$config"
+  printf 'UPDATE  %s uses the %s theme\n' "$config" "$desired_theme"
+  ((change_count += 1))
+}
+
 manage_link "$repository_root/tmux/tmux.conf" "$target_home/.config/tmux/tmux.conf"
 manage_link "$repository_root/tmux/git-status.sh" "$target_home/.config/tmux/git-status.sh"
 manage_link "$repository_root/nvim" "$target_home/.config/nvim"
 manage_link "$repository_root/shell/aliases/git.sh" "$target_home/.config/shell/aliases/git.sh"
 manage_link "$repository_root/shell/init.sh" "$target_home/.config/shell/init.sh"
 manage_link "$repository_root/starship/starship.toml" "$target_home/.config/starship.toml"
+manage_superfile_theme
 
 if [[ $profile == workstation ]]; then
   manage_link "$repository_root/alacritty/alacritty.toml" "$target_home/.config/alacritty/alacritty.toml"
