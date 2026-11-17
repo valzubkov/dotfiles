@@ -7,6 +7,7 @@ Reusable personal configuration for Ubuntu and macOS.
 ```text
 git/       Git preferences and aliases
 shell/     Bash, Zsh, aliases, functions, and prompt configuration
+starship/  Cross-platform Gruvbox prompt configuration
 tmux/      tmux configuration
 nvim/      Neovim and LazyVim configuration
 alacritty/ Cross-platform terminal configuration
@@ -26,7 +27,7 @@ Codex authentication, API keys, tokens, or machine-specific secret files.
 
 The installer defaults to a read-only check and supports two profiles:
 
-- `server`: tmux, Neovim, and shell aliases
+- `server`: tmux, Neovim, Starship, and shell setup
 - `workstation`: the server profile plus Alacritty
 
 ```bash

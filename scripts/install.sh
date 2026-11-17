@@ -9,10 +9,10 @@ Usage: bash scripts/install.sh [--check | --apply] [--profile server | workstati
 
 Modes:
   --check       Report what would change without writing anything (default).
-  --apply       Back up conflicts, create links, and add the shell alias loader.
+  --apply       Back up conflicts, create links, and add the shell loader.
 
 Profiles:
-  server        tmux, Neovim, and shell aliases (default).
+  server        tmux, Neovim, Starship, and shell setup (default).
   workstation   Server profile plus Alacritty.
 
 Options:
@@ -162,15 +162,21 @@ manage_link() {
 }
 
 manage_shell_loader() {
-  local marker='# >>> dotfiles managed aliases >>>'
+  local marker='# >>> dotfiles managed shell >>>'
+  local end_marker='# <<< dotfiles managed shell <<<'
+  local legacy_marker='# >>> dotfiles managed aliases >>>'
+  local legacy_end_marker='# <<< dotfiles managed aliases <<<'
+  local loader='. "$HOME/.config/shell/init.sh"'
+  local temporary_file
 
-  if [[ -f $shell_rc ]] && grep -Fq -- "$marker" "$shell_rc"; then
-    printf 'OK      %s contains the alias loader\n' "$shell_rc"
+  if [[ -f $shell_rc ]] && grep -Fq -- "$marker" "$shell_rc" && \
+    grep -Fq -- "$loader" "$shell_rc"; then
+    printf 'OK      %s contains the shell loader\n' "$shell_rc"
     return
   fi
 
   if [[ $mode == check ]]; then
-    printf 'MISSING  alias loader in %s\n' "$shell_rc"
+    printf 'MISSING  shell loader in %s\n' "$shell_rc"
     ((pending_count += 1))
     return
   fi
@@ -186,11 +192,21 @@ manage_shell_loader() {
     touch -- "$shell_rc"
   fi
 
+  temporary_file=$(mktemp)
+  awk \
+    -v marker="$marker" \
+    -v end_marker="$end_marker" \
+    -v legacy_marker="$legacy_marker" \
+    -v legacy_end_marker="$legacy_end_marker" \
+    '$0 == marker || $0 == legacy_marker { skip = 1; next }
+     skip && ($0 == end_marker || $0 == legacy_end_marker) { skip = 0; next }
+     !skip { print }' \
+    "$shell_rc" >"$temporary_file"
+  mv -- "$temporary_file" "$shell_rc"
+
   printf '\n%s\n' "$marker" >>"$shell_rc"
-  printf '%s\n' 'if [ -r "$HOME/.config/shell/aliases/git.sh" ]; then' >>"$shell_rc"
-  printf '%s\n' '  . "$HOME/.config/shell/aliases/git.sh"' >>"$shell_rc"
-  printf '%s\n' 'fi' >>"$shell_rc"
-  printf '%s\n' '# <<< dotfiles managed aliases <<<' >>"$shell_rc"
+  printf '%s\n' "$loader" >>"$shell_rc"
+  printf '%s\n' "$end_marker" >>"$shell_rc"
   printf 'UPDATE  %s\n' "$shell_rc"
   ((change_count += 1))
 }
@@ -199,6 +215,8 @@ manage_link "$repository_root/tmux/tmux.conf" "$target_home/.config/tmux/tmux.co
 manage_link "$repository_root/tmux/git-status.sh" "$target_home/.config/tmux/git-status.sh"
 manage_link "$repository_root/nvim" "$target_home/.config/nvim"
 manage_link "$repository_root/shell/aliases/git.sh" "$target_home/.config/shell/aliases/git.sh"
+manage_link "$repository_root/shell/init.sh" "$target_home/.config/shell/init.sh"
+manage_link "$repository_root/starship/starship.toml" "$target_home/.config/starship.toml"
 
 if [[ $profile == workstation ]]; then
   manage_link "$repository_root/alacritty/alacritty.toml" "$target_home/.config/alacritty/alacritty.toml"
