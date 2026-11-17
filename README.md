@@ -22,6 +22,20 @@ scattered through shared files.
 This repository must not contain SSH private keys, GitHub authentication,
 Codex authentication, API keys, tokens, or machine-specific secret files.
 
+## Installation
+
+The installer defaults to a read-only check and supports two profiles:
+
+- `server`: tmux, Neovim, and shell aliases
+- `workstation`: the server profile plus Alacritty
+
+```bash
+bash scripts/install.sh --check --profile server
+```
+
+See `scripts/README.md` before using `--apply`. Existing configuration is never
+silently overwritten; apply mode creates recoverable backups first.
+
 ## Current status
 
 The repository is being bootstrapped. The initial scaffold does not alter the

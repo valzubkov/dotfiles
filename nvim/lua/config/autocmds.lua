@@ -1,0 +1,1 @@
+-- Add project-independent autocommands here when they are genuinely needed.
