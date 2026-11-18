@@ -7,7 +7,10 @@ $os\
 $username\
 [](bg:color_yellow fg:color_orange)\
 $directory\
-[](fg:color_yellow bg:color_blue)\
+[](fg:color_yellow bg:color_aqua)\
+$git_branch\
+$git_status\
+[](fg:color_aqua bg:color_blue)\
 $c\
 $cpp\
 $rust\
@@ -90,13 +93,11 @@ Pictures = " "
 Developer = "󰲋 "
 
 [git_branch]
-disabled = true
 symbol = ""
 style = "bg:color_aqua"
 format = "[[ $symbol $branch ](fg:color_fg0 bg:color_aqua)]($style)"
 
 [git_status]
-disabled = true
 style = "bg:color_aqua"
 format = "[[($all_status$ahead_behind )](fg:color_fg0 bg:color_aqua)]($style)"
 
@@ -194,4 +195,3 @@ vimcmd_symbol = "[](bold fg:color_green)"
 vimcmd_replace_one_symbol = "[](bold fg:color_purple)"
 vimcmd_replace_symbol = "[](bold fg:color_purple)"
 vimcmd_visual_symbol = "[](bold fg:color_yellow)"
-
